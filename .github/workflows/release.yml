@@ -103,6 +103,34 @@ jobs:
             echo 'published=true' >> "$GITHUB_OUTPUT"
           fi
 
+  # The tap's own updater bumps the cask's version and checksum in a pull request;
+  # it runs on a schedule, and this starts it at once. HOMEBREW_TAP_TOKEN: a
+  # fine-grained token for open-southeners/homebrew-tap with Contents read and write.
+  # Like announce, it also runs when a draft signed locally is published by hand.
+  homebrew:
+    name: Update Homebrew cask
+    needs: publish
+    if: >-
+      ${{ always() && (needs.publish.outputs.published == 'true' ||
+          (github.event_name == 'release' && !github.event.release.prerelease &&
+           !contains(github.event.release.tag_name, '-') &&
+           contains(github.event.release.assets.*.name, 'RomTools.dmg'))) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the tap to update romtools
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${GH_TOKEN}" ]]; then
+            echo "::notice::HOMEBREW_TAP_TOKEN isn't set; the tap's scheduled update will pick up this release."
+            exit 0
+          fi
+          gh api repos/open-southeners/homebrew-tap/dispatches \
+            -f event_type=package-released \
+            -f 'client_payload[package]=romtools'
+
   announce:
     name: Announce on Telegram
     needs: publish
