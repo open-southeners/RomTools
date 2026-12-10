@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- App icon: a white game cartridge with a mint label and magnifier on a dark tile, matching the other Open Southeners Mac apps.
+
 ### Changed
 
 - Releases now update the Homebrew tap right away instead of waiting for its six-hourly check.

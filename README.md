@@ -33,3 +33,5 @@ The [release workflow](.github/workflows/release.yml) builds stable `vX.Y.Z` tag
 RomTools is licensed under the GNU General Public License, version 2 or later (`GPL-2.0-or-later`). See [LICENSE](LICENSE).
 
 RomTools links against ROM Properties. The [build script](Scripts/build-rom-properties.sh) pins the upstream source revision and applies the [macOS patches](Scripts/rom-properties-macos.patch). The upstream project documents its bundled components and their individual licenses. [ROM Properties license notices](https://github.com/GerbilSoft/rom-properties/blob/fd64c79879b26b7ac441d7c07f6400468fedd7c3/README.md#license)
+
+The app icon's glyph (`Artwork/RomTools-glyph-source.png`) was generated with OpenAI GPT Image through Codex and composed in Apple's Icon Composer (`App/AppIcon.icon`).
