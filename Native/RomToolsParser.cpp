@@ -1,6 +1,7 @@
 #include "RomToolsParser.h"
 
 #include "librpfile/config.librpfile.h"
+#include "libi18n/i18n.hpp"
 #include "libromdata/RomDataFactory.hpp"
 #include "librpbase/RomData.hpp"
 #include "librpbase/TextOut.hpp"
@@ -24,6 +25,20 @@ namespace {
 constexpr size_t outputLimit = 4 * 1024 * 1024;
 constexpr int iconDimensionLimit = 512;
 
+struct MessageLocale {
+    explicit MessageLocale(const char *name)
+        : locale(name ? newlocale(LC_MESSAGES_MASK, name, nullptr) : nullptr),
+          previous(locale ? uselocale(locale) : nullptr) {}
+
+    ~MessageLocale() {
+        if (previous) { uselocale(previous); }
+        if (locale) { freelocale(locale); }
+    }
+
+    locale_t locale;
+    locale_t previous;
+};
+
 std::vector<uint8_t> loadIcon(const LibRpBase::RomData &rom) {
     if (!(rom.supportedImageTypes() & LibRpBase::RomData::IMGBF_INT_ICON)) {
         return {};
@@ -40,9 +55,16 @@ std::vector<uint8_t> loadIcon(const LibRpBase::RomData &rom) {
 }
 }
 
-RTPStatus rtp_inspect(const char *path, bool metadata, RTPInspection **result) {
+RTPStatus rtp_inspect(const char *path, bool metadata, const char *catalogs,
+    const char *localeName, RTPInspection **result) {
     *result = nullptr;
     try {
+        const MessageLocale locale(localeName);
+        if (catalogs) {
+            rp_i18n_init();
+            bindtextdomain(RP_I18N_DOMAIN, catalogs);
+            bind_textdomain_codeset(RP_I18N_DOMAIN, "UTF-8");
+        }
         LibRpFile::IRpFilePtr file = std::make_shared<LibRpFile::RpFile>(path, LibRpFile::RpFile::FM_OPEN_READ);
         if (!file->isOpen()) {
             return RTP_STATUS_UNREADABLE;

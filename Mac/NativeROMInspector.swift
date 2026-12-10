@@ -4,6 +4,23 @@ import RomToolsParser
 
 enum NativeROMInspector {
     private static let queue = DispatchQueue(label: "com.d8vjork.RomTools.parser", qos: .userInitiated)
+    private static let catalogURL = Bundle.main.resourceURL?.appendingPathComponent("ROMLocales")
+    private static let messageLocale: String? = {
+        switch Bundle.main.preferredLocalizations.first {
+        case "ar": "ar_AE.UTF-8"
+        case "de": "de_DE.UTF-8"
+        case "en-GB": "en_GB.UTF-8"
+        case "es": "es_ES.UTF-8"
+        case "fr": "fr_FR.UTF-8"
+        case "it": "it_IT.UTF-8"
+        case "ka": nil // Gettext reads macOS preferences for languages without a POSIX locale.
+        case "pt": "pt_PT.UTF-8"
+        case "ro": "ro_RO.UTF-8"
+        case "ru": "ru_RU.UTF-8"
+        case "uk": "uk_UA.UTF-8"
+        default: "C"
+        }
+    }()
 
     static func inspect(_ url: URL) async throws -> ROMInspection {
         try await withCheckedThrowingContinuation { continuation in
@@ -37,7 +54,12 @@ enum NativeROMInspector {
         var result: OpaquePointer?
         let status = url.withUnsafeFileSystemRepresentation { path in
             guard let path else { return RTP_STATUS_UNREADABLE }
-            return rtp_inspect(path, metadata, &result)
+            guard metadata, let catalogURL else {
+                return rtp_inspect(path, metadata, nil, nil, &result)
+            }
+            return catalogURL.withUnsafeFileSystemRepresentation { catalogs in
+                rtp_inspect(path, true, catalogs, messageLocale, &result)
+            }
         }
         switch status {
         case RTP_STATUS_OK:

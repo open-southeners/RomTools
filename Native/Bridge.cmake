@@ -4,7 +4,7 @@ target_include_directories(RomToolsParser PRIVATE
     "${CMAKE_SOURCE_DIR}/src"
     "${CMAKE_BINARY_DIR}/src"
 )
-target_link_libraries(RomToolsParser PRIVATE romdata)
+target_link_libraries(RomToolsParser PRIVATE romdata i18n)
 target_compile_options(RomToolsParser PRIVATE
     "-fapplication-extension"
     "SHELL:-include \"${CMAKE_BINARY_DIR}/src/config.libc.h\""

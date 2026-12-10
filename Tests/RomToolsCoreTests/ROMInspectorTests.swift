@@ -5,13 +5,24 @@ import Testing
 @Test func decodesMetadataAndPreservesExport() throws {
     let json = Data("""
         [{"system":"Nintendo 3DS","filetype":"Homebrew",
-         "fields":[{"desc":{"name":"Title"},"data":{"en":"Example","es":"Ejemplo"}},
-                   {"desc":{"name":"Title"},"data":"Another name"}]}]
+         "fields":[{"type":"STRING_MULTI","desc":{"name":"Title"},
+                    "data":{"en":"Example","es":"Ejemplo","fr":""}},
+                   {"type":"STRING","desc":{"name":"Notes"},"data":"en: Plain text"},
+                   {"type":"STRING_MULTI","desc":{"name":"Publisher"},
+                    "data":{"es":"Editorial"}},
+                   {"type":"LISTDATA","desc":{"name":"Details"},
+                    "data":{"en":[["Name","Example"]],"hant":[["名稱","範例"]]}},
+                   {"type":"DIMENSIONS","desc":{"name":"Dimensions"},"data":{"width":48}}]}]
         """.utf8)
     let result = try ROMInspection(metadataJSON: json, iconPNG: nil)
     #expect(result.system == "Nintendo 3DS")
-    #expect(result.fields.map(\.id) == [0, 1])
-    #expect(result.fields.first?.value == "en: Example\nes: Ejemplo")
+    #expect(result.fields.map(\.id) == [0, 1, 2, 3, 4])
+    #expect(result.languages == ["en", "es", "zh-Hant"])
+    #expect(result.fields.map { $0.value(for: "en") } ==
+            ["Example", "en: Plain text", "Editorial", "Name · Example", "width: 48"])
+    #expect(result.fields.map { $0.value(for: "es") } ==
+            ["Ejemplo", "en: Plain text", "Editorial", "Name · Example", "width: 48"])
+    #expect(result.fields[3].value(for: "zh-Hant") == "名稱 · 範例")
     #expect(result.metadataJSON == json)
 }
 
@@ -68,10 +79,14 @@ func inspectsSyntheticROMsWithUpstreamParser() async throws {
     smdh.replaceSubrange(0..<4, with: "SMDH".utf8)
     let title = try #require("Synthetic Homebrew".data(using: .utf16LittleEndian))
     smdh.replaceSubrange(0x208..<(0x208 + title.count), with: title)
+    let spanishTitle = try #require("Aplicación de prueba".data(using: .utf16LittleEndian))
+    smdh.replaceSubrange(0xA08..<(0xA08 + spanishTitle.count), with: spanishTitle)
     let smdhURL = directory.appendingPathComponent("homebrew.smdh")
     try smdh.write(to: smdhURL)
     let homebrew = try await inspector.inspect(smdhURL)
-    #expect(homebrew.fields.contains { $0.value.contains("Synthetic Homebrew") })
+    #expect(homebrew.languages == ["en", "es"])
+    let localizedTitle = try #require(homebrew.fields.first { $0.value == "Synthetic Homebrew" })
+    #expect(localizedTitle.value(for: "es") == "Aplicación de prueba")
     #expect(homebrew.iconPNG?.starts(with: [0x89, 0x50, 0x4E, 0x47]) == true)
 
     // The pinned parser reads a full 0x2020-byte detection window even for short 3DSX headers.

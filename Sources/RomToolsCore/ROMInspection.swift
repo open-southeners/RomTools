@@ -5,11 +5,17 @@ public struct ROMInspection: Sendable {
         public let id: Int
         public let name: String
         public let value: String
+        fileprivate let translations: [String: String]
+
+        public func value(for language: String) -> String {
+            translations[language] ?? value
+        }
     }
 
     public let system: String
     public let fileType: String
     public let fields: [Field]
+    public let languages: [String]
     public let metadataJSON: Data
     public let iconPNG: Data?
 
@@ -34,14 +40,42 @@ public struct ROMInspection: Sendable {
         self.metadataJSON = metadataJSON
         self.iconPNG = iconPNG
         let fields = document["fields"] as? [[String: Any]] ?? []
-        self.fields = fields.enumerated().compactMap { index, field in
+        let decodedFields: [Field] = fields.enumerated().compactMap { index, field in
             guard let description = field["desc"] as? [String: Any],
                   let name = description["name"] as? String,
                   let data = field["data"] else { return nil }
-            let value = Self.display(data)
+            let translations = Self.translations(for: field["type"] as? String, data: data)
+            let value: String
+            if let translations {
+                value = translations["en"] ?? translations.keys.min().flatMap { translations[$0] } ?? ""
+            } else {
+                value = Self.display(data)
+            }
             guard !value.isEmpty else { return nil }
-            return Field(id: index, name: name, value: value)
+            return Field(id: index, name: name, value: value, translations: translations ?? [:])
         }
+        self.fields = decodedFields
+        self.languages = Set(decodedFields.flatMap { $0.translations.keys }).sorted()
+    }
+
+    private static func translations(for type: String?, data: Any) -> [String: String]? {
+        guard type == "STRING_MULTI" || type == "LISTDATA",
+              let localizedData = data as? [String: Any] else { return nil }
+
+        var translations: [String: String] = [:]
+        for (code, data) in localizedData {
+            // ROM Properties uses bare script codes for the two Chinese translations.
+            let language = switch code {
+            case "hans": "zh-Hans"
+            case "hant": "zh-Hant"
+            default: code
+            }
+            let value = display(data)
+            if !language.isEmpty, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                translations[language] = value
+            }
+        }
+        return translations
     }
 
     private static func display(_ value: Any) -> String {
@@ -54,9 +88,9 @@ public struct ROMInspection: Sendable {
             rows.map { $0.map(display).joined(separator: " · ") }.joined(separator: "\n")
         case let items as [Any]:
             items.map(display).joined(separator: ", ")
-        case let translations as [String: Any]:
-            translations.keys.sorted().map { key in
-                "\(key): \(display(translations[key] ?? NSNull()))"
+        case let properties as [String: Any]:
+            properties.keys.sorted().map { key in
+                "\(key): \(display(properties[key] ?? NSNull()))"
             }.joined(separator: "\n")
         default:
             ""

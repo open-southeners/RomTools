@@ -21,12 +21,12 @@ struct InspectorView: View {
             if let inspection, let selection {
                 ROMDetailsView(inspection: inspection, fileName: selection.url.lastPathComponent)
             } else if let inspectionError {
-                placeholder("Couldn’t inspect file", icon: "exclamationmark.triangle", message: inspectionError)
+                placeholder("Couldn’t inspect file", icon: "exclamationmark.triangle", message: Text(inspectionError))
             } else if let selection {
                 ProgressView("Inspecting \(selection.url.lastPathComponent)…")
             } else {
                 placeholder("Open a ROM or homebrew file", icon: "doc.text.magnifyingglass",
-                    message: "Choose a file or drop it here to view its metadata and embedded icon.")
+                    message: Text("Choose a file or drop it here to view its metadata and embedded icon."))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -65,14 +65,14 @@ struct InspectorView: View {
         }
     }
 
-    private func placeholder(_ title: String, icon: String, message: String) -> some View {
+    private func placeholder(_ title: LocalizedStringKey, icon: String, message: Text) -> some View {
         VStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.largeTitle)
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             Text(title).font(.title2.bold())
-            Text(message).foregroundStyle(.secondary)
+            message.foregroundStyle(.secondary)
             Button("Open File…", action: openFile)
         }
         .multilineTextAlignment(.center)

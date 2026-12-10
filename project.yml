@@ -28,7 +28,12 @@ targets:
   RomTools:
     type: application
     platform: macOS
-    sources: [App, Mac]
+    sources:
+      - App
+      - Mac
+      - path: .build/rom-properties/bin/ROMLocales
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: RomToolsCore
       - framework: .build/rom-properties/bin/libRomToolsParser.dylib
@@ -84,7 +89,12 @@ targets:
             UTTypeTagSpecification: { public.filename-extension: [smdh] }
   RomToolsPreview:
     templates: [QuickLookExtension]
-    sources: [Extensions/Preview, Mac]
+    sources:
+      - Extensions/Preview
+      - Mac
+      - path: .build/rom-properties/bin/ROMLocales
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.d8vjork.RomTools.Preview

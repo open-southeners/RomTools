@@ -22,7 +22,8 @@ typedef enum {
 } RTPStatus;
 
 // On success the caller owns the inspection and releases it with rtp_release.
-RTP_EXPORT RTPStatus rtp_inspect(const char *path, bool metadata, RTPInspection **result);
+RTP_EXPORT RTPStatus rtp_inspect(const char *path, bool metadata, const char *catalogs,
+    const char *localeName, RTPInspection **result);
 
 // The returned buffers are valid until rtp_release. Missing data has size zero.
 RTP_EXPORT const uint8_t *rtp_metadata_json(const RTPInspection *inspection, size_t *size);
