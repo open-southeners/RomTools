@@ -1,6 +1,25 @@
-# RomTools
+<p align="center">
+  <img src="docs/images/icon.png" width="128" height="128" alt="RomTools app icon">
+</p>
 
-RomTools brings ROM Properties metadata and artwork to macOS. Open a local ROM or homebrew file to inspect its metadata and export JSON or an embedded PNG icon. The development app includes Quick Look preview and thumbnail extensions for `.nes`, `.gba`, `.nds`, `.3ds`, `.3dsx`, and `.smdh`. Spotlight metadata indexing is on the first-release roadmap. [ROM Properties](https://github.com/GerbilSoft/rom-properties)
+<h1 align="center">RomTools</h1>
+
+<p align="center">
+  Inspect ROM and homebrew metadata in RomTools and Finder Quick Look on macOS.
+</p>
+
+<table align="center">
+  <tr>
+    <th>RomTools inspector</th>
+    <th>Finder Quick Look</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/inspector.png" width="480" alt="RomTools inspecting a Nintendo 3DS homebrew app, with its embedded icon, metadata and language selector"></td>
+    <td><img src="docs/images/quick-look.png" width="380" alt="Finder Quick Look displaying a Nintendo DS homebrew file’s embedded icon and metadata"></td>
+  </tr>
+</table>
+
+Open a local ROM or homebrew file to inspect its metadata and export JSON or an embedded PNG icon. The app includes Quick Look preview and thumbnail extensions for `.nes`, `.gba`, `.nds`, `.3ds`, `.3dsx`, and `.smdh`. Spotlight metadata indexing is on the first-release roadmap. [ROM Properties](https://github.com/GerbilSoft/rom-properties)
 
 ## Build the development app
 
