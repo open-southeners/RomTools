@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Game Boy (`.gb`) and Game Boy Color (`.gbc`) ROM support in the app, Quick Look previews, and thumbnails.
 - App icon: a white game cartridge with a mint label and magnifier on a dark tile, matching the other Open Southeners Mac apps.
 
 ### Changed
