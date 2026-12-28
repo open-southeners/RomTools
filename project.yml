@@ -57,6 +57,8 @@ targets:
             LSHandlerRank: Alternate
             LSItemContentTypes: &romTypes
               - com.d8vjork.romtools.nes
+              - com.d8vjork.romtools.gb
+              - com.d8vjork.romtools.gbc
               - com.d8vjork.romtools.gba
               - com.d8vjork.romtools.nds
               - com.d8vjork.romtools.3ds
@@ -67,6 +69,14 @@ targets:
             UTTypeDescription: Nintendo Entertainment System ROM
             UTTypeConformsTo: [public.data]
             UTTypeTagSpecification: { public.filename-extension: [nes] }
+          - UTTypeIdentifier: com.d8vjork.romtools.gb
+            UTTypeDescription: Game Boy ROM
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification: { public.filename-extension: [gb] }
+          - UTTypeIdentifier: com.d8vjork.romtools.gbc
+            UTTypeDescription: Game Boy Color ROM
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification: { public.filename-extension: [gbc] }
           - UTTypeIdentifier: com.d8vjork.romtools.gba
             UTTypeDescription: Game Boy Advance ROM
             UTTypeConformsTo: [public.data]

@@ -26,6 +26,23 @@ import Testing
     #expect(result.metadataJSON == json)
 }
 
+@Test func namesGameBoyBitfieldsOnly() throws {
+    func values(system: String, names: String, bits: Int) throws -> [String] {
+        let json = Data("""
+            [{"system":"\(system)","filetype":"ROM Image",
+             "fields":[{"type":"BITFIELD","desc":{"name":"Bits","names":\(names)},"data":\(bits)}]}]
+            """.utf8)
+        return try ROMInspection(metadataJSON: json, iconPNG: nil).fields.map(\.value)
+    }
+    let systems = #"["DMG","SGB","CGB"]"#
+    #expect(try values(system: "Nintendo Game Boy", names: systems, bits: 3) == ["Game Boy, Super Game Boy"])
+    #expect(try values(system: "Nintendo Game Boy Color", names: systems, bits: 4) == ["Game Boy Color"])
+    #expect(try values(system: "Nintendo Game Boy", names: systems, bits: 0) == [])
+    // Bit 4 is China. The export omits the unnamed bit 3, so indexing the names would give South Korea.
+    let regions = #"["Japan","USA","Europe","China","South Korea","Taiwan"]"#
+    #expect(try values(system: "Nintendo 3DS", names: regions, bits: 16) == ["16"])
+}
+
 @Test func recognizesErrorsReturnedWithSuccessfulExit() {
     let json = Data(#"[{"error":"rom is not supported"}]"#.utf8)
     #expect(throws: ROMInspectionError.unsupportedFile) {
@@ -51,6 +68,32 @@ func inspectsSyntheticROMsWithUpstreamParser() async throws {
     #expect(!cartridge.fields.isEmpty)
     #expect(cartridge.iconPNG == nil)
     #expect(try Data(contentsOf: nesURL) == nes)
+
+    // The parser recognizes Game Boy cartridges by the top half of the boot logo.
+    let logo: [UInt8] = [0xCE, 0xED, 0x66, 0x66, 0xCC, 0x0D, 0x00, 0x0B, 0x03, 0x73, 0x00, 0x83,
+        0x00, 0x0C, 0x00, 0x0D, 0x00, 0x08, 0x11, 0x1F, 0x88, 0x89, 0x00, 0x0E]
+    var gb = Data(repeating: 0, count: 32 * 1024)
+    gb.replaceSubrange(0x104..<0x11C, with: logo)
+    gb.replaceSubrange(0x134..<0x140, with: "SYNTHETIC GB".utf8)
+    gb[0x146] = 0x03 // Super Game Boy support, which also requires the new publisher code marker.
+    gb[0x147] = 0x03 // MBC1 with RAM and a battery.
+    gb[0x14B] = 0x33
+    var gbc = gb
+    gbc.replaceSubrange(0x134..<0x144, with: "SYNTHGBC\0\0\0BTSE".utf8 + [0xC0]) // Color only.
+    gbc[0x146] = 0
+    gbc[0x147] = 0x1B // MBC5 with RAM and a battery.
+
+    for (ext, data, system, values) in [
+        ("gb", gb, "Nintendo Game Boy", ["SYNTHETIC GB", "Game Boy, Super Game Boy", "MBC1", "RAM, Battery"]),
+        ("gbc", gbc, "Nintendo Game Boy Color", ["SYNTHGBC", "Game Boy Color", "MBC5", "RAM, Battery"]),
+    ] {
+        let url = directory.appendingPathComponent("synthetic.\(ext)")
+        try data.write(to: url)
+        let result = try await inspector.inspect(url)
+        #expect(result.system == system)
+        #expect(Set(values).isSubset(of: result.fields.map(\.value)))
+        #expect(result.iconPNG == nil)
+    }
 
     // The parser uses this signature prefix for both GBA and DS cartridges.
     let signature: [UInt8] = [0x24, 0xFF, 0xAE, 0x51, 0x69, 0x9A, 0xA2, 0x21,

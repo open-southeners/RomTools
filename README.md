@@ -19,7 +19,7 @@
   </tr>
 </table>
 
-Open a local ROM or homebrew file to inspect its metadata and export JSON or an embedded PNG icon. The app includes Quick Look preview and thumbnail extensions for `.nes`, `.gba`, `.nds`, `.3ds`, `.3dsx`, and `.smdh`. Spotlight metadata indexing is on the first-release roadmap. [ROM Properties](https://github.com/GerbilSoft/rom-properties)
+Open a local ROM or homebrew file to inspect its metadata and export JSON or an embedded PNG icon. The app includes Quick Look preview and thumbnail extensions for `.nes`, `.gb`, `.gbc`, `.gba`, `.nds`, `.3ds`, `.3dsx`, and `.smdh`. Spotlight metadata indexing is on the first-release roadmap. [ROM Properties](https://github.com/GerbilSoft/rom-properties)
 
 ## Build the development app
 

@@ -12,6 +12,16 @@ public struct ROMInspection: Sendable {
         }
     }
 
+    // Upstream drops unnamed bits from the exported names, which misaligns the DS and 3DS region lists.
+    // Game Boy headers name every bit, so their names match the bit positions.
+    private static let systemsWithNamedBits: Set = [
+        "Nintendo Game Boy", "Nintendo Game Boy Color", "Analogue Pocket",
+    ]
+    // Upstream lists compatible consoles by Nintendo's hardware codes.
+    private static let consoleNames = [
+        "DMG": "Game Boy", "SGB": "Super Game Boy", "CGB": "Game Boy Color",
+    ]
+
     public let system: String
     public let fileType: String
     public let fields: [Field]
@@ -48,6 +58,10 @@ public struct ROMInspection: Sendable {
             let value: String
             if let translations {
                 value = translations["en"] ?? translations.keys.min().flatMap { translations[$0] } ?? ""
+            } else if field["type"] as? String == "BITFIELD", Self.systemsWithNamedBits.contains(system),
+                      let names = description["names"] as? [String], let bits = data as? Int {
+                value = names.enumerated().filter { bits & (1 << $0.offset) != 0 }
+                    .map { Self.consoleNames[$0.element] ?? $0.element }.joined(separator: ", ")
             } else {
                 value = Self.display(data)
             }
