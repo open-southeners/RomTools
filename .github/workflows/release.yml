@@ -139,7 +139,7 @@ jobs:
           (github.event_name == 'release' && !github.event.release.prerelease &&
            !contains(github.event.release.tag_name, '-') &&
            contains(github.event.release.assets.*.name, 'RomTools.dmg'))) }}
-    uses: Pepebits/release-announce/.github/workflows/announce.yml@6cc37df053991768501f24cb215bca7a85805437 # v1
+    uses: Pepebits/release-announce/.github/workflows/announce.yml@ecfd96159dd0ce0e36a814885ac512ae17cf96c5 # v1.5.3
     with:
       tag: ${{ github.event.release.tag_name || github.ref_name }}
       notes_source: changelog
